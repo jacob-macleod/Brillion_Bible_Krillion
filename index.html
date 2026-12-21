@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Concordance — KJV Finale</title>
+<style>
+  :root {
+    --bg: #0e1318;
+    --bg-glow: #18222c;
+    --surface: #151d25;
+    --surface-elevated: #1b2530;
+    --border: rgba(212, 175, 95, 0.24);
+    --border-strong: rgba(212, 175, 95, 0.55);
+    --ivory: #f5f0e6;
+    --parchment: #bdb2a0;
+    --muted: #887f72;
+    --gold: #d4af5f;
+    --gold-bright: #e9c96c;
+    --gold-soft: rgba(212, 175, 95, 0.14);
+
+    /* Tier palette (refined, high-contrast on dark slate) */
+    --tier-0: #9b5a5a;
+    --tier-10: #7088a0;
+    --tier-30: #5c998f;
+    --tier-60: #c49b52;
+    --tier-85: #d68148;
+    --tier-100: #eac65a;
+
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg) 62%);
+    color: var(--ivory);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 20px 28px 36px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Subtle double gold rule ornament */
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--gold);
+    margin: 0 auto 14px;
+    width: 240px;
+    opacity: 0.85;
+  }
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .ornament-diamond {
+    width: 7px;
+    height: 7px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0;
+  }
+  .brand-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .round-pips {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pip {
+    width: 26px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .pip.done { background: rgba(212, 175, 95, 0.55); }
+  .pip.active { background: var(--gold-bright); transform: scaleY(1.35); }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Buttons */
+  button {
+    font-family: var(--sans);
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #dfbe6d 0%, #c69f4c 100%);
+    color: #14191f;
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 13px 30px;
+    border-radius: 6px;
+    box-shadow: 0 6px 22px rgba(212, 175, 95, 0.22);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ebd082 0%, #d3ab57 100%);
+    box-shadow: 0 8px 26px rgba(212, 175, 95, 0.32);
+  }
+
+  .btn-secondary {
+    background: var(--surface-elevated);
+    color: var(--ivory);
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 10px 18px;
+    border-radius: 6px;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: #202c38;
+  }
+
+  .btn-icon {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--parchment);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 6px 12px;
+    border-radius: 4px;
+  }
+  .btn-icon:hover { border-color: var(--border-strong); color: var(--ivory); }
+
+  /* Start Screen */
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  .start-screen {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 28px 16px;
+  }
+  .start-kicker {
+    font-size: 0.85rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .start-title {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 6vw, 4.8rem);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    margin: 0 0 12px;
+    color: var(--ivory);
+  }
+  .start-subtitle {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.05rem, 1.8vw, 1.32rem);
+    color: var(--parchment);
+    margin: 0 0 28px;
+    max-width: 680px;
+  }
+  .rule-strip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 22px;
+    margin-bottom: 34px;
+    font-size: 0.94rem;
+    color: var(--parchment);
+  }
+  .rule-strip strong { color: var(--ivory); font-weight: 600; }
+
+  .tier-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 34px;
+  }
+  .tier-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.82rem;
+    color: var(--parchment);
+  }
+  .tier-chip .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .tier-chip strong {
+    font-family: var(--serif);
+    color: var(--ivory);
+    font-size: 0.9rem;
+  }
+
+  .team-setup {
+    width: 100%;
+    max-width: 820px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 30px;
+  }
+  .team-setup-field {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .team-setup-field span {
+    font-family: var(--serif);
+    color: var(--gold);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    min-width: 24px;
+  }
+  .team-setup-field input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    color: var(--ivory);
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    padding: 4px 2px;
+    outline: none;
+  }
+  .team-setup-field input:focus {
+    border-bottom-color: var(--gold);
+  }
+
+  .start-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Round Screen */
+  .prompt-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 30px;
+    margin-bottom: 22px;
+  }
+  .prompt-meta {
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .prompt-text {
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 3.2vw, 2.7rem);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0 0 6px;
+    color: var(--ivory);
+  }
+  .prompt-sub {
+    font-size: 0.98rem;
+    color: var(--parchment);
+    margin: 0;
+  }
+
+  /* Timer */
+  .timer-box {
+    min-width: 230px;
+    text-align: center;
+    padding: 14px 18px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .timer-box.urgent {
+    border-color: var(--tier-85);
+    box-shadow: 0 0 24px rgba(214, 129, 72, 0.22);
+  }
+  .timer-box.expired {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 30px rgba(233, 201, 108, 0.3);
+    animation: pulseBorder 1.2s ease-in-out 3;
+  }
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 18px rgba(233, 201, 108, 0.2); }
+    50% { box-shadow: 0 0 36px rgba(233, 201, 108, 0.55); }
+  }
+  .timer-digits {
+    font-family: var(--serif);
+    font-size: 2.8rem;
+    line-height: 1;
+    color: var(--ivory);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 10px;
+  }
+  .timer-box.urgent .timer-digits { color: #f0a46e; }
+  .timer-box.expired .timer-digits { color: var(--gold-bright); }
+  .timer-track {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--gold);
+    transition: width 0.25s linear, background 0.3s ease;
+  }
+  .timer-box.urgent .timer-fill { background: var(--tier-85); }
+  .timer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .timer-controls .btn-icon {
+    padding: 5px 12px;
+  }
+
+  /* 4-Team Grid */
+  .teams-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.35s ease;
+    min-height: 290px;
+  }
+  .team-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--border));
+    opacity: 0.9;
+    transition: background 0.4s ease;
+  }
+  .team-card.revealed {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  .team-card.tier-100.revealed {
+    border-color: rgba(234, 198, 90, 0.65);
+    box-shadow: 0 0 34px rgba(234, 198, 90, 0.18), 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  .team-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .team-name {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    color: var(--ivory);
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .team-total {
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .answer-input-wrap {
+    margin-bottom: 12px;
+  }
+  .answer-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 6px;
+    color: var(--ivory);
+    font-family: var(--serif);
+    font-size: 1.28rem;
+    padding: 13px 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .answer-input::placeholder {
+    color: #5b636c;
+    font-style: italic;
+    font-size: 1rem;
+  }
+  .answer-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(212, 175, 95, 0.18);
+  }
+  .input-hint {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    font-style: italic;
+  }
+
+  /* Revealed State inside Card */
+  .reveal-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    animation: fadeUp 0.35s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .revealed-answer {
+    font-family: var(--serif);
+    font-size: 1.38rem;
+    color: var(--ivory);
+    line-height: 1.2;
+    margin-bottom: 3px;
+    word-break: break-word;
+  }
+  .revealed-canonical {
+    font-size: 0.82rem;
+    color: var(--parchment);
+    margin-bottom: 10px;
+    min-height: 1em;
+  }
+
+  /* Concordance rarity bar */
+  .score-hero {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .score-num {
+    font-family: var(--serif);
+    font-size: 2.7rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--card-accent, var(--ivory));
+  }
+  .score-num small {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-left: 3px;
+    font-family: var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .tier-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 3px;
+    color: #0e1318;
+    background: var(--card-accent, var(--muted));
+    white-space: nowrap;
+  }
+  .meter-track {
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.07);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 5px;
+    background: var(--card-accent, var(--muted));
+    transition: width 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kjv-stat {
+    font-size: 0.92rem;
+    color: var(--ivory);
+    line-height: 1.35;
+    padding: 9px 11px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.035);
+    border-left: 2px solid var(--card-accent, var(--muted));
+    margin-bottom: 12px;
+  }
+  .kjv-stat .ref {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--parchment);
+    margin-top: 2px;
+  }
+  .kjv-stat .note {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  /* Discreet manual override row */
+  .override-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .override-pills {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .ov-btn {
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 6px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    background: rgba(255,255,255,0.02);
+  }
+  .ov-btn:hover { color: var(--ivory); border-color: rgba(255,255,255,0.3); }
+  .ov-btn.active {
+    color: #0e1318;
+    border-color: transparent;
+    background: var(--card-accent, var(--gold));
+  }
+  .edit-ans-btn {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-decoration: underline;
+    padding: 2px 4px;
+  }
+  .edit-ans-btn:hover { color: var(--ivory); }
+
+  /* Action Bar */
+  .round-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .round-actions-left, .round-actions-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Obscure Gems Drawer */
+  .gems-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 22px;
+    margin-bottom: 18px;
+    animation: fadeUp 0.25s ease;
+  }
+  .gems-panel.open { display: block; }
+  .gems-title {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 10px;
+  }
+  .gems-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .gem-item {
+    background: var(--bg);
+    border: 1px solid rgba(234, 198, 90, 0.28);
+    border-radius: 5px;
+    padding: 8px 13px;
+    font-size: 0.9rem;
+  }
+  .gem-item strong {
+    font-family: var(--serif);
+    color: var(--gold-bright);
+    margin-right: 6px;
+  }
+  .gem-item span {
+    color: var(--parchment);
+    font-size: 0.82rem;
+  }
+
+  /* Compact Live Standings Strip */
+  .standings-strip {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 12px 18px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 18px;
+  }
+  .standings-label {
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .standings-items {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .standing-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.025);
+  }
+  .standing-item.leader {
+    background: var(--gold-soft);
+    border: 1px solid rgba(212, 175, 95, 0.35);
+  }
+  .standing-rank {
+    font-family: var(--serif);
+    color: var(--gold);
+    font-size: 0.95rem;
+    width: 18px;
+  }
+  .standing-name {
+    flex: 1;
+    font-size: 0.92rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .standing-score {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ivory);
+  }
+
+  /* Final Podium Screen */
+  .final-screen {
+    align-items: center;
+    padding: 20px 10px;
+  }
+  .final-kicker {
+    font-size: 0.82rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .final-title {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+    font-weight: 400;
+    margin: 0 0 28px;
+    text-align: center;
+  }
+  .podium-list {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .podium-row {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .podium-row.winner {
+    background: linear-gradient(90deg, rgba(212, 175, 95, 0.16), var(--surface) 60%);
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 36px rgba(212, 175, 95, 0.16);
+  }
+  .podium-pos {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    color: var(--gold);
+    text-align: center;
+  }
+  .podium-name {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--ivory);
+  }
+  .podium-sub {
+    font-size: 0.85rem;
+    color: var(--parchment);
+    margin-top: 2px;
+  }
+  .podium-pts {
+    font-family: var(--serif);
+    font-size: 2.2rem;
+    color: var(--ivory);
+    font-variant-numeric: tabular-nums;
+  }
+  .podium-row.winner .podium-pts { color: var(--gold-bright); }
+  .podium-pts small {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-left: 5px;
+  }
+
+  .summary-table-wrap {
+    width: 100%;
+    max-width: 1120px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 26px;
+    overflow-x: auto;
+  }
+  .summary-table-wrap h3 {
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    vertical-align: top;
+  }
+  th {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  td strong { font-family: var(--serif); color: var(--ivory); font-weight: 400; font-size: 0.98rem; }
+  td .pts-inline { font-family: var(--serif); font-weight: 700; margin-left: 6px; }
+  td .meta-inline { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  tr:last-child td { border-bottom: none; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 0.76rem;
+    color: var(--muted);
+    padding: 14px 16px 18px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .teams-grid { grid-template-columns: repeat(2, 1fr); }
+    .standings-items { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .app { padding: 14px 16px 28px; }
+    .prompt-header { grid-template-columns: 1fr; }
+    .teams-grid { grid-template-columns: 1fr; }
+    .team-setup { grid-template-columns: 1fr; }
+    .standings-strip { grid-template-columns: 1fr; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar" id="topbar" style="display:none;">
+    <div class="brand">
+      <h1 class="brand-title">The Concordance</h1>
+      <span class="brand-sub" id="topbarRoundLabel">Round 1 of 4</span>
+    </div>
+    <div class="round-pips" id="roundPips"></div>
+    <div class="topbar-actions">
+      <button class="btn-icon" id="soundToggleBtn" title="Toggle timer chime">Sound: On</button>
+      <button class="btn-icon" id="homeBtn" title="Return to setup / edit teams">Teams</button>
+      <button class="btn-icon" id="resetBtn" title="Reset quiz scores">Reset</button>
+    </div>
+  </header>
+
+  <!-- START / SETUP SCREEN -->
+  <section class="screen active start-screen" id="startScreen">
+    <div class="ornament"><span class="ornament-diamond"></span></div>
+    <div class="start-kicker">King James Version · Final Round</div>
+    <h1 class="start-title">The Concordance</h1>
+    <p class="start-subtitle">
+      Every correct answer earns points — the less often it appears in the KJV, the higher it scores.
+    </p>
+
+    <div class="rule-strip">
+      <span><strong>4 Rounds</strong></span>
+      <span>·</span>
+      <span><strong>60 Seconds</strong> per answer</span>
+      <span>·</span>
+      <span><strong>Write it down</strong>, reveal together</span>
+    </div>
+
+    <div class="tier-legend" id="startTierLegend"></div>
+
+    <div class="team-setup" id="teamSetup"></div>
+
+    <div class="start-cta">
+      <button class="btn-primary" id="startBtn">Begin Finale</button>
+      <button class="btn-secondary" id="resumeBtn" style="display:none;">Resume Saved Game</button>
+    </div>
+  </section>
+
+  <!-- ACTIVE ROUND SCREEN -->
+  <section class="screen" id="roundScreen">
+    <div class="prompt-header">
+      <div>
+        <div class="prompt-meta" id="promptMeta">Round I of IV</div>
+        <h2 class="prompt-text" id="promptText">Name a king mentioned in the KJV Bible</h2>
+        <p class="prompt-sub" id="promptSub"></p>
+      </div>
+      <div class="timer-box" id="timerBox">
+        <div class="timer-digits" id="timerDigits">1:00</div>
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+        <div class="timer-controls">
+          <button class="btn-icon" id="timerStartBtn">Start</button>
+          <button class="btn-icon" id="timerResetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="teams-grid" id="teamsGrid"></div>
+
+    <div class="round-actions">
+      <div class="round-actions-left">
+        <button class="btn-secondary" id="prevRoundBtn">← Previous</button>
+        <button class="btn-secondary" id="gemsToggleBtn" style="display:none;">Show 100-pt KJV Gems</button>
+      </div>
+      <div class="round-actions-right">
+        <button class="btn-primary" id="revealBtn">Reveal Answers</button>
+        <button class="btn-primary" id="nextRoundBtn" style="display:none;">Next Round →</button>
+      </div>
+    </div>
+
+    <div class="gems-panel" id="gemsPanel">
+      <h3 class="gems-title">Other 100-Point Obscure Answers in KJV</h3>
+      <div class="gems-list" id="gemsList"></div>
+    </div>
+
+    <div class="standings-strip">
+      <div class="standings-label">Standings</div>
+      <div class="standings-items" id="standingsItems"></div>
+    </div>
+  </section>
+
+  <!-- FINAL STANDINGS SCREEN -->
+  <section class="screen final-screen" id="finalScreen">
+    <div class="ornament"><span class="ornament-diamond"></span></div>
+    <div class="final-kicker">Final Standings</div>
+    <h2 class="final-title" id="finalWinnerHeading">Well Played</h2>
+    <div class="podium-list" id="podiumList"></div>
+    <div class="summary-table-wrap">
+      <h3>Round-by-Round Ledger</h3>
+      <table id="summaryTable"></table>
+    </div>
+    <div class="start-cta">
+      <button class="btn-secondary" id="backToRoundsBtn">← Review Rounds</button>
+      <button class="btn-primary" id="playAgainBtn">New Game</button>
+    </div>
+  </section>
+</div>
+
+<footer class="footer-note">
+  Counts drawn from the 1769 King James Version (KJV) · <code>questions.js</code> offline dataset
+</footer>
+
+<script src="questions.js"></script>
+<script>
+(() => {
+  if (!window.QUIZ_DATA) {
+    document.body.innerHTML = '<div style="padding:40px;font-family:Georgia,serif;color:#f5f0e6;text-align:center;"><h1>Missing questions.js</h1><p>Keep <code>questions.js</code> in the same folder as <code>index.html</code>.</p></div>';
+    return;
+  }
+
+  const DATA = window.QUIZ_DATA;
+  const QUESTIONS = DATA.questions;
+  const TIER_COLORS = {
+    0: "#9b5a5a",
+    10: "#7088a0",
+    30: "#5c998f",
+    60: "#c49b52",
+    85: "#d68148",
+    100: "#eac65a"
+  };
+  const TIER_LABELS = {
+    0: "Not Valid",
+    10: "Household Name",
+    30: "Well-Known",
+    60: "Uncommon",
+    85: "Rare",
+    100: "Obscure"
+  };
+  const TIER_LIST = [0, 10, 30, 60, 85, 100];
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+  const TIMER_SECONDS = DATA.meta?.timerSeconds || 60;
+  const STORAGE_KEY = "the_concordance_state_v1";
+
+  // State
+  let state = createDefaultState();
+  let timerId = null;
+  let timerRemaining = TIMER_SECONDS;
+  let timerRunning = false;
+  let soundOn = true;
+  let audioCtx = null;
+
+  function createDefaultState() {
+    return {
+      screen: "start",
+      currentRound: 0,
+      teams: ["Team 1", "Team 2", "Team 3", "Team 4"],
+      rounds: QUESTIONS.map(() => ({
+        revealed: false,
+        entries: [0, 1, 2, 3].map(() => ({
+          raw: "",
+          matched: null,
+          matchType: "none",
+          points: 0,
+          overridePoints: null,
+          editing: false
+        }))
+      }))
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.teams) || !Array.isArray(parsed.rounds)) return null;
+      if (parsed.rounds.length !== QUESTIONS.length) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Normalizer & fuzzy matcher
+  function normalize(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’"`]/g, "")
+      .replace(/^(the|a|an)\s+/, "")
+      .replace(/[^a-z0-9]+/g, "");
+  }
+
+  function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function findMatch(question, input) {
+    const norm = normalize(input);
+    if (!norm) return { answer: null, matchType: "empty" };
+
+    // 1. Exact normalized match on name or aliases
+    for (const ans of question.answers) {
+      if (normalize(ans.name) === norm) {
+        return { answer: ans, matchType: "exact" };
+      }
+      for (const alias of (ans.aliases || [])) {
+        if (normalize(alias) === norm) {
+          return { answer: ans, matchType: "alias" };
+        }
+      }
+      // Handle "A / B" display titles like "Sheep / Lamb"
+      if (ans.name.includes("/")) {
+        for (const part of ans.name.split("/")) {
+          if (normalize(part) === norm) return { answer: ans, matchType: "alias" };
+        }
+      }
+      // Strip parentheticals like "Donkey (Ass)"
+      const stripped = ans.name.replace(/\([^)]*\)/g, "");
+      if (normalize(stripped) === norm) return { answer: ans, matchType: "alias" };
+    }
+
+    // 2. Simple plural/singular fallback
+    const variants = [norm];
+    if (norm.endsWith("s") && norm.length > 3) variants.push(norm.slice(0, -1));
+    if (norm.endsWith("es") && norm.length > 4) variants.push(norm.slice(0, -2));
+    variants.push(norm + "s", norm + "es");
+    for (const v of variants) {
+      for (const ans of question.answers) {
+        if (normalize(ans.name) === v) return { answer: ans, matchType: "alias" };
+        for (const alias of (ans.aliases || [])) {
+          if (normalize(alias) === v) return { answer: ans, matchType: "alias" };
+        }
+      }
+    }
+
+    // 3. Typo-forgiving fuzzy match (conservative thresholds so wrong short names don't false-match)
+    if (norm.length >= 5) {
+      const maxDist = norm.length >= 8 ? 2 : 1;
+      let best = null;
+      let bestDist = Infinity;
+      for (const ans of question.answers) {
+        const candidates = [ans.name.replace(/\([^)]*\)/g, ""), ...(ans.aliases || [])];
+        for (const c of candidates) {
+          const cn = normalize(c);
+          if (!cn || Math.abs(cn.length - norm.length) > maxDist) continue;
+          const d = levenshtein(norm, cn);
+          if (d <= maxDist && d < bestDist) {
+            bestDist = d;
+            best = ans;
+          }
+        }
+      }
+      if (best) return { answer: best, matchType: "fuzzy" };
+    }
+
+    return { answer: null, matchType: "none" };
+  }
+
+  function effectivePoints(entry) {
+    return entry.overridePoints !== null && entry.overridePoints !== undefined
+      ? entry.overridePoints
+      : entry.points;
+  }
+
+  function totalScore(teamIdx) {
+    let sum = 0;
+    for (const r of state.rounds) {
+      if (r.revealed) sum += effectivePoints(r.entries[teamIdx]);
+    }
+    return sum;
+  }
+
+  function priorScore(teamIdx, beforeRoundIdx) {
+    let sum = 0;
+    for (let i = 0; i < beforeRoundIdx; i++) {
+      if (state.rounds[i].revealed) sum += effectivePoints(state.rounds[i].entries[teamIdx]);
+    }
+    return sum;
+  }
+
+  // Gentle Web Audio chimes
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playTone(freq, duration = 0.25, gainVal = 0.08, delay = 0, type = "sine") {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function chimeEnd() {
+    // Warm liturgical/brass bell chord
+    playTone(523.25, 0.9, 0.09, 0, "triangle");
+    playTone(659.25, 0.9, 0.07, 0.14, "triangle");
+    playTone(783.99, 1.2, 0.06, 0.28, "triangle");
+  }
+
+  function chimeReveal(maxPts) {
+    playTone(392.0, 0.45, 0.07, 0, "triangle");
+    if (maxPts >= 85) {
+      playTone(587.33, 0.55, 0.07, 0.16, "triangle");
+      playTone(783.99, 0.85, 0.08, 0.34, "triangle");
+    } else if (maxPts >= 30) {
+      playTone(493.88, 0.65, 0.06, 0.16, "triangle");
+    }
+  }
+
+  // Timer controls
+  function formatTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, "0")}`;
+  }
+
+  function updateTimerUI() {
+    const box = document.getElementById("timerBox");
+    const digits = document.getElementById("timerDigits");
+    const fill = document.getElementById("timerFill");
+    const btn = document.getElementById("timerStartBtn");
+    digits.textContent = formatTime(timerRemaining);
+    fill.style.width = `${(Math.max(0, timerRemaining) / TIMER_SECONDS) * 100}%`;
+    box.classList.toggle("urgent", timerRemaining > 0 && timerRemaining <= 10);
+    box.classList.toggle("expired", timerRemaining <= 0);
+    btn.textContent = timerRunning ? "Pause" : (timerRemaining <= 0 ? "Done" : (timerRemaining < TIMER_SECONDS ? "Resume" : "Start"));
+    btn.disabled = timerRemaining <= 0;
+  }
+
+  function stopTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    timerRunning = false;
+    updateTimerUI();
+  }
+
+  function resetTimer() {
+    stopTimer();
+    timerRemaining = TIMER_SECONDS;
+    updateTimerUI();
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      stopTimer();
+      return;
+    }
+    if (timerRemaining <= 0) return;
+    ensureAudio();
+    timerRunning = true;
+    const endAt = Date.now() + timerRemaining * 1000;
+    let lastWhole = Math.ceil(timerRemaining);
+    updateTimerUI();
+    timerId = setInterval(() => {
+      timerRemaining = Math.max(0, (endAt - Date.now()) / 1000);
+      const whole = Math.ceil(timerRemaining);
+      if (whole !== lastWhole) {
+        if (whole <= 5 && whole >= 1) playTone(440, 0.09, 0.03, 0, "sine");
+        lastWhole = whole;
+      }
+      if (timerRemaining <= 0) {
+        stopTimer();
+        chimeEnd();
+      } else {
+        updateTimerUI();
+      }
+    }, 100);
+  }
+
+  // Rendering helpers
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function showScreen(name) {
+    state.screen = name;
+    document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+    document.getElementById(name + "Screen").classList.add("active");
+    document.getElementById("topbar").style.display = name === "start" ? "none" : "flex";
+    saveState();
+  }
+
+  function renderStartScreen() {
+    const legend = document.getElementById("startTierLegend");
+    legend.innerHTML = [10, 30, 60, 85, 100].map(pts => `
+      <span class="tier-chip">
+        <span class="dot" style="background:${TIER_COLORS[pts]}"></span>
+        <span>${TIER_LABELS[pts]}</span>
+        <strong>${pts}</strong>
+      </span>
+    `).join("");
+
+    const setup = document.getElementById("teamSetup");
+    setup.innerHTML = state.teams.map((name, i) => `
+      <label class="team-setup-field">
+        <span>${ROMAN[i]}</span>
+        <input type="text" data-team-idx="${i}" value="${escapeHtml(name)}" placeholder="Team ${i + 1}" maxlength="26">
+      </label>
+    `).join("");
+
+    setup.querySelectorAll("input").forEach(inp => {
+      inp.addEventListener("input", () => {
+        const idx = Number(inp.dataset.teamIdx);
+        state.teams[idx] = inp.value.trim() || `Team ${idx + 1}`;
+        saveState();
+      });
+    });
+
+    const saved = loadSavedState();
+    const resumeBtn = document.getElementById("resumeBtn");
+    const hasProgress = saved && saved.rounds.some(r => r.revealed);
+    resumeBtn.style.display = hasProgress ? "inline-block" : "none";
+  }
+
+  function renderTopbar() {
+    document.getElementById("topbarRoundLabel").textContent =
+      state.screen === "final"
+        ? "Final Standings"
+        : `Round ${state.currentRound + 1} of ${QUESTIONS.length}`;
+
+    document.getElementById("roundPips").innerHTML = QUESTIONS.map((_, i) => {
+      const cls = ["pip"];
+      if (state.screen === "round" && i === state.currentRound) cls.push("active");
+      else if (state.rounds[i].revealed) cls.push("done");
+      return `<span class="${cls.join(" ")}"></span>`;
+    }).join("");
+  }
+
+  function renderStandingsStrip() {
+    const ranked = state.teams.map((name, i) => ({
+      name,
+      score: totalScore(i),
+      idx: i
+    })).sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+    const topScore = ranked[0].score;
+    document.getElementById("standingsItems").innerHTML = ranked.map((t, pos) => {
+      const isLeader = topScore > 0 && t.score === topScore;
+      const rankNum = pos === 0 || t.score !== ranked[pos - 1].score ? pos + 1 : "=";
+      return `
+        <div class="standing-item ${isLeader ? "leader" : ""}">
+          <span class="standing-rank">${rankNum}</span>
+          <span class="standing-name">${escapeHtml(t.name)}</span>
+          <span class="standing-score">${t.score}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderGemsPanel(question, round) {
+    const toggle = document.getElementById("gemsToggleBtn");
+    const panel = document.getElementById("gemsPanel");
+    if (!round.revealed) {
+      toggle.style.display = "none";
+      panel.classList.remove("open");
+      return;
+    }
+    toggle.style.display = "inline-block";
+    const usedNames = new Set(round.entries.map(e => e.matched?.name).filter(Boolean));
+    const pool = question.answers.filter(a => a.points === 100 && !usedNames.has(a.name));
+    // Deterministic slice so gems don't jump on override clicks
+    const gems = pool.slice(0, 6);
+    document.getElementById("gemsList").innerHTML = gems.map(g => `
+      <div class="gem-item">
+        <strong>${escapeHtml(g.name)}</strong>
+        <span>${g.mentions}× · ${escapeHtml(g.firstRef)}</span>
+      </div>
+    `).join("");
+  }
+
+  function animateNumber(el, target, duration = 900) {
+    const start = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = Math.round(target * eased);
+      el.innerHTML = `${val}<small>pts</small>`;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function renderRound(animateReveal = false) {
+    const rIdx = state.currentRound;
+    const q = QUESTIONS[rIdx];
+    const round = state.rounds[rIdx];
+
+    renderTopbar();
+    document.getElementById("promptMeta").textContent = `Round ${ROMAN[rIdx] || (rIdx + 1)} of ${ROMAN[QUESTIONS.length - 1] || QUESTIONS.length}`;
+    document.getElementById("promptText").textContent = q.prompt;
+    document.getElementById("promptSub").textContent = q.subtitle;
+
+    const grid = document.getElementById("teamsGrid");
+    grid.innerHTML = state.teams.map((teamName, tIdx) => {
+      const entry = round.entries[tIdx];
+      const pts = effectivePoints(entry);
+      const color = TIER_COLORS[pts] || TIER_COLORS[0];
+      const running = round.revealed ? totalScore(tIdx) : priorScore(tIdx, rIdx);
+
+      if (!round.revealed || entry.editing) {
+        return `
+          <div class="team-card" data-team="${tIdx}">
+            <div class="team-card-head">
+              <h3 class="team-name">${escapeHtml(teamName)}</h3>
+              <span class="team-total">${running} pts</span>
+            </div>
+            <div class="answer-input-wrap">
+              <input
+                type="text"
+                class="answer-input"
+                data-team="${tIdx}"
+                value="${escapeHtml(entry.raw)}"
+                placeholder="Type answer…"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+            ${entry.editing
+              ? `<button class="btn-secondary" data-rescore="${tIdx}" style="margin-top:8px;width:100%;">Update Score</button>`
+              : `<div class="input-hint">Hidden until Reveal</div>`}
+          </div>
+        `;
+      }
+
+      const displayAns = entry.raw.trim() || "— No answer —";
+      const matched = entry.matched;
+      let canonicalHtml = "";
+      if (matched) {
+        if (entry.matchType === "fuzzy") {
+          canonicalHtml = `Matched: <em>${escapeHtml(matched.name)}</em>`;
+        } else if (normalize(matched.name) !== normalize(entry.raw)) {
+          canonicalHtml = `KJV: <em>${escapeHtml(matched.name)}</em>`;
+        }
+      } else if (entry.raw.trim() && pts > 0) {
+        canonicalHtml = `<em>Scored manually by host</em>`;
+      }
+
+      let statHtml = "";
+      if (matched) {
+        const timesWord = matched.mentions === 1 ? "time" : "times";
+        statHtml = `
+          <div class="kjv-stat">
+            Mentioned <strong>${matched.mentions.toLocaleString()}</strong> ${timesWord} in KJV
+            <span class="ref">First mention: ${escapeHtml(matched.firstRef)}</span>
+            ${matched.note ? `<span class="note">${escapeHtml(matched.note)}</span>` : ""}
+          </div>
+        `;
+      } else if (!entry.raw.trim()) {
+        statHtml = `<div class="kjv-stat">No answer submitted.</div>`;
+      } else {
+        statHtml = `<div class="kjv-stat">Not found in preset KJV list.<span class="note">Use the buttons below if valid!</span></div>`;
+      }
+
+      const barPct = pts === 0 ? 4 : Math.max(12, pts);
+
+      return `
+        <div class="team-card revealed tier-${pts}" data-team="${tIdx}" style="--card-accent:${color};">
+          <div class="team-card-head">
+            <h3 class="team-name">${escapeHtml(teamName)}</h3>
+            <span class="team-total">${running} pts</span>
+          </div>
+          <div class="reveal-panel">
+            <div>
+              <div class="revealed-answer">${escapeHtml(displayAns)}</div>
+              <div class="revealed-canonical">${canonicalHtml}</div>
+
+              <div class="score-hero">
+                <div class="score-num" data-score-num="${tIdx}">${animateReveal ? "0" : pts}<small>pts</small></div>
+                <span class="tier-badge">${TIER_LABELS[pts]}</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" data-bar="${tIdx}" style="width:${animateReveal ? "0%" : barPct + "%"};"></div>
+              </div>
+              ${statHtml}
+            </div>
+
+            <div class="override-bar">
+              <div class="override-pills">
+                ${TIER_LIST.map(v => `
+                  <button class="ov-btn ${pts === v ? "active" : ""}" data-ov-team="${tIdx}" data-ov-pts="${v}" title="Override to ${v} pts (${TIER_LABELS[v]})">${v}</button>
+                `).join("")}
+              </div>
+              <button class="edit-ans-btn" data-edit-team="${tIdx}">Edit</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // Bind input events
+    grid.querySelectorAll(".answer-input").forEach(inp => {
+      inp.addEventListener("input", () => {
+        const idx = Number(inp.dataset.team);
+        round.entries[idx].raw = inp.value;
+        saveState();
+      });
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          const idx = Number(inp.dataset.team);
+          if (round.entries[idx].editing) {
+            rescoreSingle(idx);
+          } else {
+            const next = grid.querySelector(`.answer-input[data-team="${idx + 1}"]`);
+            if (next) next.focus();
+          }
+        }
+      });
+    });
+
+    grid.querySelectorAll("[data-ov-team]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tIdx = Number(btn.dataset.ovTeam);
+        const val = Number(btn.dataset.ovPts);
+        round.entries[tIdx].overridePoints = val;
+        saveState();
+        renderRound(false);
+      });
+    });
+
+    grid.querySelectorAll("[data-edit-team]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tIdx = Number(btn.dataset.editTeam);
+        round.entries[tIdx].editing = true;
+        renderRound(false);
+        const inp = grid.querySelector(`.answer-input[data-team="${tIdx}"]`);
+        if (inp) { inp.focus(); inp.select(); }
+      });
+    });
+
+    grid.querySelectorAll("[data-rescore]").forEach(btn => {
+      btn.addEventListener("click", () => rescoreSingle(Number(btn.dataset.rescore)));
+    });
+
+    // Buttons
+    document.getElementById("prevRoundBtn").disabled = rIdx === 0;
+    document.getElementById("revealBtn").style.display = round.revealed ? "none" : "inline-block";
+    const nextBtn = document.getElementById("nextRoundBtn");
+    nextBtn.style.display = round.revealed ? "inline-block" : "none";
+    nextBtn.textContent = rIdx === QUESTIONS.length - 1 ? "Final Standings →" : "Next Round →";
+
+    renderGemsPanel(q, round);
+    renderStandingsStrip();
+
+    if (animateReveal) {
+      requestAnimationFrame(() => {
+        round.entries.forEach((entry, tIdx) => {
+          const pts = effectivePoints(entry);
+          const bar = grid.querySelector(`[data-bar="${tIdx}"]`);
+          const num = grid.querySelector(`[data-score-num="${tIdx}"]`);
+          if (bar) bar.style.width = `${pts === 0 ? 4 : Math.max(12, pts)}%`;
+          if (num) animateNumber(num, pts, 950);
+        });
+      });
+    }
+  }
+
+  function rescoreSingle(tIdx) {
+    const q = QUESTIONS[state.currentRound];
+    const entry = state.rounds[state.currentRound].entries[tIdx];
+    const { answer, matchType } = findMatch(q, entry.raw);
+    entry.matched = answer;
+    entry.matchType = matchType;
+    entry.points = answer ? answer.points : 0;
+    entry.overridePoints = null;
+    entry.editing = false;
+    saveState();
+    renderRound(false);
+  }
+
+  function revealCurrentRound() {
+    stopTimer();
+    const q = QUESTIONS[state.currentRound];
+    const round = state.rounds[state.currentRound];
+    let maxPts = 0;
+    round.entries.forEach(entry => {
+      const { answer, matchType } = findMatch(q, entry.raw);
+      entry.matched = answer;
+      entry.matchType = matchType;
+      entry.points = answer ? answer.points : 0;
+      entry.overridePoints = null;
+      entry.editing = false;
+      if (entry.points > maxPts) maxPts = entry.points;
+    });
+    round.revealed = true;
+    saveState();
+    renderRound(true);
+    chimeReveal(maxPts);
+  }
+
+  function renderFinalScreen() {
+    stopTimer();
+    renderTopbar();
+
+    const ranked = state.teams.map((name, idx) => ({
+      name,
+      idx,
+      score: totalScore(idx),
+      obscureCount: state.rounds.filter(r => r.revealed && effectivePoints(r.entries[idx]) === 100).length
+    })).sort((a, b) => b.score - a.score || b.obscureCount - a.obscureCount || a.idx - b.idx);
+
+    const topScore = ranked[0].score;
+    const winners = ranked.filter(r => r.score === topScore);
+    document.getElementById("finalWinnerHeading").textContent =
+      winners.length > 1
+        ? `Joint Winners: ${winners.map(w => w.name).join(" & ")}`
+        : `${winners[0].name} Take the Crown`;
+
+    document.getElementById("podiumList").innerHTML = ranked.map((t, pos) => {
+      const isWinner = t.score === topScore && topScore > 0;
+      const rankLabel = pos === 0 || t.score !== ranked[pos - 1].score ? `${pos + 1}` : "=";
+      const maxPossible = QUESTIONS.length * 100;
+      return `
+        <div class="podium-row ${isWinner ? "winner" : ""}" style="animation-delay:${pos * 0.09}s;">
+          <div class="podium-pos">${rankLabel}</div>
+          <div>
+            <div class="podium-name">${escapeHtml(t.name)}</div>
+            <div class="podium-sub">${t.obscureCount} obscure (100-pt) ${t.obscureCount === 1 ? "answer" : "answers"} · out of ${maxPossible} possible</div>
+          </div>
+          <div class="podium-pts">${t.score}<small>pts</small></div>
+        </div>
+      `;
+    }).join("");
+
+    const thead = `<thead><tr><th>Round</th>${state.teams.map(n => `<th>${escapeHtml(n)}</th>`).join("")}</tr></thead>`;
+    const tbody = `<tbody>${QUESTIONS.map((q, rIdx) => {
+      const r = state.rounds[rIdx];
+      return `<tr>
+        <td><strong>${escapeHtml(q.title)}</strong></td>
+        ${r.entries.map(e => {
+          const pts = effectivePoints(e);
+          const color = TIER_COLORS[pts];
+          const label = e.matched ? e.matched.name : (e.raw.trim() || "—");
+          const meta = e.matched ? `${e.matched.mentions}× in KJV` : (pts > 0 ? "Manual" : "Not valid");
+          return `<td><strong>${escapeHtml(label)}</strong><span class="pts-inline" style="color:${color};">+${pts}</span><span class="meta-inline">${meta}</span></td>`;
+        }).join("")}
+      </tr>`;
+    }).join("")}</tbody>`;
+    document.getElementById("summaryTable").innerHTML = thead + tbody;
+  }
+
+  // Event wiring
+  document.getElementById("startBtn").addEventListener("click", () => {
+    // Capture latest team names
+    document.querySelectorAll("#teamSetup input").forEach(inp => {
+      const idx = Number(inp.dataset.teamIdx);
+      state.teams[idx] = inp.value.trim() || `Team ${idx + 1}`;
+    });
+    state.rounds = createDefaultState().rounds;
+    state.currentRound = 0;
+    resetTimer();
+    showScreen("round");
+    renderRound(false);
+  });
+
+  document.getElementById("resumeBtn").addEventListener("click", () => {
+    const saved = loadSavedState();
+    if (saved) {
+      state = saved;
+      resetTimer();
+      if (state.screen === "final") {
+        showScreen("final");
+        renderFinalScreen();
+      } else {
+        showScreen("round");
+        renderRound(false);
+      }
+    }
+  });
+
+  document.getElementById("timerStartBtn").addEventListener("click", toggleTimer);
+  document.getElementById("timerResetBtn").addEventListener("click", resetTimer);
+  document.getElementById("revealBtn").addEventListener("click", revealCurrentRound);
+
+  document.getElementById("nextRoundBtn").addEventListener("click", () => {
+    if (state.currentRound < QUESTIONS.length - 1) {
+      state.currentRound += 1;
+      resetTimer();
+      saveState();
+      renderRound(false);
+    } else {
+      showScreen("final");
+      renderFinalScreen();
+    }
+  });
+
+  document.getElementById("prevRoundBtn").addEventListener("click", () => {
+    if (state.currentRound > 0) {
+      state.currentRound -= 1;
+      resetTimer();
+      saveState();
+      renderRound(false);
+    }
+  });
+
+  document.getElementById("gemsToggleBtn").addEventListener("click", () => {
+    const panel = document.getElementById("gemsPanel");
+    const open = panel.classList.toggle("open");
+    document.getElementById("gemsToggleBtn").textContent = open ? "Hide 100-pt KJV Gems" : "Show 100-pt KJV Gems";
+  });
+
+  document.getElementById("soundToggleBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    document.getElementById("soundToggleBtn").textContent = `Sound: ${soundOn ? "On" : "Off"}`;
+  });
+
+  document.getElementById("homeBtn").addEventListener("click", () => {
+    stopTimer();
+    showScreen("start");
+    renderStartScreen();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (confirm("Reset all scores and answers?")) {
+      const keptTeams = [...state.teams];
+      state = createDefaultState();
+      state.teams = keptTeams;
+      resetTimer();
+      saveState();
+      showScreen("start");
+      renderStartScreen();
+    }
+  });
+
+  document.getElementById("backToRoundsBtn").addEventListener("click", () => {
+    state.currentRound = QUESTIONS.length - 1;
+    resetTimer();
+    showScreen("round");
+    renderRound(false);
+  });
+
+  document.getElementById("playAgainBtn").addEventListener("click", () => {
+    const keptTeams = [...state.teams];
+    state = createDefaultState();
+    state.teams = keptTeams;
+    resetTimer();
+    saveState();
+    showScreen("start");
+    renderStartScreen();
+  });
+
+  // Boot
+  renderStartScreen();
+  updateTimerUI();
+})();
+</script>
+</body>
+</html>
