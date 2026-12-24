@@ -8,20 +8,29 @@ Every correct answer scores points based on **raw KJV mention count** — the ra
 
 ## Quick Start (Quiz Night)
 
-No server, build step, or internet connection required:
+No server, build step, or internet connection required.
 
+### Full Quiz Flow (Scoreboard → Krillion Finale → Overall Podium)
+1. Open **`scoreboard/index.html`** in a browser.
+2. Enter the quiz title and team names (**2–8 teams**) and enter each round's numeric score.
+3. Before the finale, click **Start Krillion Finale →** — it opens `index.html` and passes all teams, colors, and current scores via a URL hash (`#handoff=...`), so it works reliably even over `file://`.
+4. Run the 4 Krillion rounds — teams start with their scoreboard totals and the live standings show combined overall scores.
+5. After Round 4, click **Reveal Overall Podium →** for the raised 3-place podium (**2nd left · 1st center · 3rd right**), with staggered reveal, runners-up list (4th+), and the full overall ledger.
+
+*(You can also open **`index.html`** standalone — it supports 2–8 teams directly and offers an **Import from Scoreboard** button if saved scoreboard data exists in the same browser's `localStorage`.)*
+
+### Running *The Concordance* Rounds
 1. Keep `index.html` and `questions.js` in the same folder.
-2. Double-click **`index.html`** to open it in a browser.
-3. Edit the 4 team names and click **Begin Finale**.
-4. For each round:
+2. Edit team names if needed and click **Begin Finale**.
+3. For each round:
    - Click **Start** on the locked **60-second** timer (plays a soft chime at `5–1s` and a bell chord at `0:00`; toggle with **Sound: On/Off** in the top bar).
    - Teams write their answer down during the timer to avoid copycats.
    - Type each team's answer into its box — matches and scores remain **hidden** until reveal.
-   - Click **Reveal Answers** to animate all 4 scores, tier badges, rarity bars, exact KJV mention counts, and first verse references together.
+   - Click **Reveal Answers** to animate all scores, tier badges, rarity bars, exact KJV mention counts, and first verse references together.
    - Use the discreet **`0 / 10 / 30 / 60 / 85 / 100`** buttons or **Edit** link on any revealed card to override a score or fix a typo on the spot.
    - Optionally click **Show 100-pt KJV Gems** after reveal to show unused obscure answers.
 
-Game state autosaves to browser `localStorage` (`the_concordance_state_v1`), so an accidental refresh won't lose scores.
+Game state autosaves to browser `localStorage` (`the_concordance_state_v1` and `quiz_scoreboard_state_v1`), so an accidental refresh won't lose scores.
 
 ---
 
@@ -33,6 +42,7 @@ Game state autosaves to browser `localStorage` (`the_concordance_state_v1`), so 
 | `questions.js` | Offline dataset loaded via `<script src="questions.js">` (avoids `file://` CORS blocks on `fetch()`). |
 | `questions.json` | Plain JSON copy of the same generated dataset for easy inspection. |
 | `build_dataset.py` | Python 3 script that counts raw KJV occurrences and generates `questions.js` and `questions.json`. |
+| `scoreboard/index.html` | Companion offline quiz scoreboard for tracking all rounds (enter team names & numeric round scores, animated FLIP leaderboard, editable ledger, final podium). |
 | `data/` *(gitignored)* | Raw external source files used only when regenerating the dataset. |
 
 ---
